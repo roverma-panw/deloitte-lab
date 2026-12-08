@@ -1,0 +1,19 @@
+setup.ps1
+  s_0118b03151f9b4::t_ed814878f1db37 31,36,42,47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "f0c39987117cb8caed3cc6af6420a37517c00556",
+  "prompts": {},
+  "sessions": {
+    "s_0118b03151f9b4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ebfe9cf0-297a-42ff-9948-7866cdd0967a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Rohit Verma <roverma@paloaltonetworks.com>"
+    }
+  }
+}
