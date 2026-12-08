@@ -1,12 +1,12 @@
 <#
  Build (or rebuild) every workspace for Use Cases 1-5. Safe to re-run: it deletes the workspaces and creates them again.
  Usage:  powershell -ExecutionPolicy Bypass -File .\setup.ps1
- Workspaces go to <folder next to this repo>\deloitte-lab-workspaces (override: $env:LAB_WORKSPACES).
+ Workspaces go to <repo>\workspaces (override: $env:LAB_WORKSPACES).
 #>
 $ErrorActionPreference = "Stop"
 $env:PYTHONUTF8 = "1"
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
-$WS = if ($env:LAB_WORKSPACES) { $env:LAB_WORKSPACES } else { Join-Path (Split-Path -Parent $Here) "deloitte-lab-workspaces" }
+$WS = if ($env:LAB_WORKSPACES) { $env:LAB_WORKSPACES } else { Join-Path $Here "workspaces" }
 
 # Find Python 3: the "py" launcher first, then python, then python3
 $PyExe = $null; $PyPre = @()

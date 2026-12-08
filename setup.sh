@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Build (or rebuild) every workspace for Use Cases 1-5 on Linux/macOS. Safe to re-run.
-# Workspaces default to ../deloitte-lab-workspaces (override with LAB_WORKSPACES=...).
+# Workspaces default to ./workspaces (override with LAB_WORKSPACES=...).
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-WS="${LAB_WORKSPACES:-$(dirname "$HERE")/deloitte-lab-workspaces}"
+WS="${LAB_WORKSPACES:-$HERE/workspaces}"
 command -v python3 >/dev/null || { echo "python3 is required" >&2; exit 1; }
 PY=python3
 if ! python3 -c "import PIL" 2>/dev/null; then

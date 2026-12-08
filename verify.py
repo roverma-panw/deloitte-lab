@@ -3,7 +3,7 @@
 import base64, gzip, io, json, sys, tarfile, zipfile
 from pathlib import Path
 import os
-DEFAULT_ROOT = Path(os.environ.get('LAB_WORKSPACES') or Path(__file__).resolve().parent.parent / 'deloitte-lab-workspaces')
+DEFAULT_ROOT = Path(os.environ.get('LAB_WORKSPACES') or Path(__file__).resolve().parent / 'workspaces')
 
 ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else DEFAULT_ROOT)
 KB = 1024

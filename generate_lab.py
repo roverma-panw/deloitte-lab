@@ -2,12 +2,12 @@
 """Generate the input files for the five coding-agent use cases (UC1-UC5).
 
 All data is synthetic. The only dependency is Pillow (for the JPEG and PNG screenshots).
-Usage: python3 generate_lab.py <lab_root>      (default: ../deloitte-lab-workspaces, or $LAB_WORKSPACES)
+Usage: python3 generate_lab.py <lab_root>      (default: ./workspaces next to this script, or $LAB_WORKSPACES)
 """
 import base64, gzip, io, json, os, random, struct, sys, tarfile, zipfile, zlib
 from pathlib import Path
 import os
-DEFAULT_ROOT = Path(os.environ.get('LAB_WORKSPACES') or Path(__file__).resolve().parent.parent / 'deloitte-lab-workspaces')
+DEFAULT_ROOT = Path(os.environ.get('LAB_WORKSPACES') or Path(__file__).resolve().parent / 'workspaces')
 
 try:
     from PIL import Image, ImageDraw, ImageFont

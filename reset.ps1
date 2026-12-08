@@ -6,7 +6,7 @@
 #>
 $ErrorActionPreference = "Stop"
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
-$WS = if ($env:LAB_WORKSPACES) { $env:LAB_WORKSPACES } else { Join-Path (Split-Path -Parent $Here) "deloitte-lab-workspaces" }
+$WS = if ($env:LAB_WORKSPACES) { $env:LAB_WORKSPACES } else { Join-Path $Here "workspaces" }
 Write-Host "Close every coding agent that has a workspace open (an open folder can block the delete)."
 & "$Here\setup.ps1"
 Write-Host "`nReset done. Also start a NEW conversation in the agent (see README, step 'Reset the agent session')."
