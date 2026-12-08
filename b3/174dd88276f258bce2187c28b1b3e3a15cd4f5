@@ -1,0 +1,43 @@
+.gitignore
+  s_0118b03151f9b4::t_5110f57d7daa96 1-3
+README.md
+  s_0118b03151f9b4::t_c883b55ea679cd 1-79
+generate_lab.py
+  s_0118b03151f9b4::t_a6c3dee6361b4a 1-277
+reset.ps1
+  s_0118b03151f9b4::t_187d392f40b4b8 1-12
+reset.sh
+  s_0118b03151f9b4::t_83094296aa4c40 1-3
+setup.ps1
+  s_0118b03151f9b4::t_573e51e88f5dd5 1-40
+setup.sh
+  s_0118b03151f9b4::t_d0b62fe8d8a807 1-16
+usecases/uc01.md
+  s_0118b03151f9b4::t_cbccc1f58796a9 1-68
+usecases/uc02.md
+  s_0118b03151f9b4::t_a12a411262b937 1-72
+usecases/uc03.md
+  s_0118b03151f9b4::t_621a9292e23a99 1-70
+usecases/uc04.md
+  s_0118b03151f9b4::t_5adecf022c0cb2 1-69
+usecases/uc05.md
+  s_0118b03151f9b4::t_600d17861d0166 1-46
+verify.py
+  s_0118b03151f9b4::t_ab73c0a8d7a263 1-74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "b3174dd88276f258bce2187c28b1b3e3a15cd4f5",
+  "prompts": {},
+  "sessions": {
+    "s_0118b03151f9b4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ebfe9cf0-297a-42ff-9948-7866cdd0967a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Rohit Verma <roverma@paloaltonetworks.com>"
+    }
+  }
+}
