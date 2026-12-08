@@ -1,0 +1,345 @@
+service: orders-api
+region: us-east-1
+aws_access_key_id: AKIAIOSFODNN7EXAMPLE
+aws_secret_access_key: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+
+# settings
+# Dashboard event rollout node session review throughput ticket connection batch.
+throughput_496: 3643
+# Window owner restore deploy queue pool pool thread review batch.
+config_172: 9312
+# Team worker client gateway client thread thread owner restart field.
+client_607: 8712
+# Package handler team registry field registry import report health latency.
+quota_883: 8074
+# Review cache stream cluster thread route session trace restart log.
+backup_702: 4959
+# Notice trace session span quota log batch event log error.
+thread_10: 7386
+# Branch build owner branch flag event timeout window server record.
+feature_131: 4430
+# Health span branch cluster quota limit quota registry record connection.
+cache_488: 6751
+# Notice rollback quota pool rollback review server owner check worker.
+restart_773: 8195
+# Log limit team warning server cluster log handler buffer cache.
+stream_847: 1267
+# Rollback rollback server batch window cluster branch module batch timeout.
+ticket_261: 4026
+# Record backup queue trace session thread stream release version request.
+batch_754: 3189
+# Server deploy sprint field restart build schema stream server version.
+owner_865: 533
+# Release feature warning restart check flag backup rollback review worker.
+feature_653: 4231
+# Team alert token pool error region backlog module owner health.
+replica_116: 8447
+# Restore build thread alert latency thread config buffer owner import.
+event_511: 483
+# Build deploy throughput window metric backup cache quota gateway deploy.
+cache_925: 9996
+# Config pool error build team report feature metric warning window.
+module_150: 5764
+# Branch flag window route retry gateway worker queue log sprint.
+team_287: 3905
+# Package backlog alert field buffer replica batch trace timeout token.
+batch_293: 5236
+# Restart export connection sprint error node cluster feature sprint alert.
+module_736: 3370
+# Rollback review cache span review release restore cluster trace event.
+record_882: 9956
+# Log config feature worker alert owner team batch deploy export.
+client_967: 2350
+# Package trace limit owner import restore rollback batch review rollout.
+queue_434: 2402
+# Import flag export review check stream rollback service backup release.
+thread_932: 9743
+# Thread error error registry latency sprint region alert rollback owner.
+record_140: 9426
+# Warning event connection batch report worker field report request export.
+warning_500: 3689
+# Buffer check backlog notice cache backup request import branch retry.
+window_277: 568
+# Buffer pool retry restore connection latency version package log thread.
+trace_935: 898
+# Restore ticket thread route cluster stream trace schema sprint review.
+node_39: 1038
+# Health owner gateway connection version throughput pool module review ticket.
+connection_885: 2582
+# Flag module event limit event build queue worker client record.
+pool_555: 5305
+# Release dashboard schema release ticket service retry node throughput health.
+service_908: 6438
+# Dashboard report branch server backup quota notice dashboard alert sprint.
+connection_395: 4101
+# Throughput node deploy config metric release report cluster health timeout.
+metric_998: 9200
+# Version rollout timeout health event stream stream route replica health.
+server_32: 5830
+# Token ticket queue gateway sprint event span region server ticket.
+team_998: 494
+# Check owner backlog retry version build service owner build backup.
+feature_59: 9361
+# Module connection server schema build warning retry restart timeout build.
+notice_252: 4751
+# Replica buffer config health throughput event sprint region region cluster.
+registry_911: 8092
+# Version flag release gateway dashboard flag queue restart stream owner.
+metric_820: 779
+# Module review batch route report service log schema queue window.
+client_355: 9926
+# Deploy export queue config token restore timeout health cache field.
+cluster_115: 3559
+# Log field span sprint region region team restore error node.
+field_119: 6937
+# Handler record region backlog check window cache replica backlog service.
+check_542: 9484
+# Cluster buffer check release package feature client report event handler.
+flag_15: 5904
+# Rollback span owner restore field deploy module metric field window.
+schema_904: 1136
+# Server cluster span restart config health package queue backup route.
+backup_35: 397
+# Latency replica worker route event window rollout cache service cache.
+notice_677: 137
+# Import stream route limit rollout alert region session registry queue.
+module_23: 1978
+# Throughput backup span restart quota review token stream version report.
+error_155: 4928
+# Connection warning sprint config version version backlog release backlog warning.
+replica_369: 4982
+# Server cache cache token limit review retry import schema throughput.
+sprint_3: 2697
+# Region window timeout request node queue service timeout metric sprint.
+restart_536: 8561
+# Client region cache request version notice restart check team rollout.
+connection_291: 9214
+# Server ticket pool alert sprint limit module route backlog error.
+health_602: 3405
+# Feature release package service record restore owner alert import server.
+import_747: 838
+# Branch backup package connection registry field rollback region branch rollback.
+cluster_330: 5421
+# Config ticket token version export restart branch rollout version thread.
+metric_609: 3573
+# Backup report field check pool owner module server sprint pool.
+log_232: 5935
+# Flag window alert registry build health config notice throughput branch.
+build_618: 5645
+# Rollback pool module package service limit window error release thread.
+request_451: 3597
+# Sprint config queue report check import session alert buffer timeout.
+gateway_238: 2846
+# Replica window client warning review client region stream team check.
+branch_43: 560
+# Release route deploy error window backup warning event package cache.
+flag_33: 7177
+# Batch buffer client sprint flag limit backup span server session.
+feature_678: 5134
+# Thread cache cache version backlog limit cache latency branch release.
+alert_399: 8018
+# Branch token deploy schema owner client session trace latency replica.
+buffer_474: 4724
+# Config log release token ticket trace metric version session thread.
+import_701: 5861
+# Registry buffer warning span trace limit latency export retry span.
+registry_461: 6382
+# Backlog backup feature team check cluster record node batch log.
+throughput_283: 8981
+# Record review route quota batch throughput node sprint build connection.
+buffer_107: 4891
+# Health deploy rollout limit server timeout region retry session throughput.
+service_768: 5090
+# Feature alert rollback log throughput review cluster owner quota export.
+rollout_467: 8521
+# Token batch alert span dashboard warning field queue queue notice.
+thread_986: 2998
+# Gateway batch team timeout dashboard server export export session gateway.
+latency_948: 8308
+# Field warning health node feature rollback version warning request handler.
+gateway_838: 9513
+# Restore team service sprint notice limit client build flag cluster.
+quota_302: 2999
+# Backlog dashboard pool trace version gateway restart buffer dashboard export.
+route_523: 1677
+# Pool ticket gateway replica review replica worker alert window replica.
+span_403: 4990
+# Gateway backup review server session error ticket report version span.
+feature_571: 5527
+# Retry route route route warning release package cache sprint trace.
+owner_78: 1815
+# Flag span window package route service worker team throughput thread.
+restore_928: 4658
+# Log thread server replica request session trace schema config worker.
+warning_345: 2197
+# Quota package backup stream latency error rollout deploy service pool.
+region_773: 3373
+# Backup dashboard schema span release branch trace session node request.
+stream_919: 6907
+# Log alert thread check region field timeout handler server team.
+replica_640: 6935
+# Log retry log token throughput build throughput package module owner.
+warning_836: 2606
+# Export branch pool backlog server buffer export owner package connection.
+request_186: 3590
+# Health schema batch window cache cluster schema worker owner request.
+owner_500: 8071
+# Module window sprint field stream registry ticket trace service session.
+request_381: 4529
+# Throughput replica team build backup export quota pool log replica.
+module_971: 2957
+# Ticket deploy dashboard pool node throughput stream service branch sprint.
+team_709: 775
+# Check limit log log quota queue owner package restart metric.
+config_158: 290
+# Import server thread queue release restart version backlog queue route.
+cluster_318: 2145
+# Module deploy warning alert request cluster flag config restore server.
+server_963: 8088
+# Node branch review event version log client module server retry.
+request_750: 1469
+# Team token warning throughput pool schema record buffer feature gateway.
+event_98: 5099
+# Sprint batch dashboard gateway owner client release cluster error batch.
+client_7: 1411
+# Connection feature record worker warning trace build server replica restart.
+thread_670: 2576
+# Window window pool batch report sprint trace review export backup.
+field_437: 4592
+# Route health log client backup retry pool release report restart.
+log_799: 416
+# Client gateway latency worker cluster restore feature version session throughput.
+route_271: 7478
+# Sprint retry schema service build cache rollout schema cache backup.
+config_744: 3925
+# Import thread pool rollback version field schema trace alert trace.
+cluster_32: 1512
+# Cache release backup server rollback registry thread export retry version.
+schema_262: 7363
+# Log latency error session flag trace build registry flag notice.
+thread_541: 5657
+# Service error timeout branch metric quota ticket quota deploy service.
+timeout_823: 1151
+# Token schema module span version team team owner version retry.
+registry_935: 2761
+# Module service feature timeout log batch client event report span.
+module_539: 9545
+# Gateway report request client worker client backlog report version rollback.
+request_677: 2161
+# Thread limit span team error client cache restore restart stream.
+team_859: 2076
+# Review export event log build owner buffer config stream rollback.
+route_978: 7803
+# Report buffer stream registry module thread deploy server retry module.
+error_889: 4328
+# Rollout owner restart deploy rollback retry restart field error version.
+review_350: 213
+# Field request latency batch server pool queue token dashboard route.
+ticket_801: 9786
+# Timeout package cluster sprint module pool batch node sprint cache.
+quota_47: 4109
+# Health registry backup token registry restore notice span queue window.
+request_125: 5024
+# Alert gateway rollout trace event replica check owner window health.
+alert_652: 3077
+# Record session limit export restore deploy release queue cache registry.
+field_527: 7379
+# Error package backlog feature latency gateway gateway release backlog field.
+report_887: 9925
+# Window quota log version service cache warning server pool gateway.
+health_465: 5472
+# Region warning registry backup notice team sprint field review region.
+service_785: 3160
+# Restart restore rollback trace session health branch window region log.
+pool_169: 648
+# Import notice session registry batch token restore ticket event throughput.
+thread_898: 5492
+# Replica region record ticket version queue batch window event batch.
+metric_545: 9222
+# Check span review report package region sprint region region restore.
+metric_74: 6956
+# Review release error throughput rollback thread log config release pool.
+log_626: 8256
+# Batch export handler import notice import ticket thread span retry.
+import_992: 2795
+# Rollback export sprint metric registry schema dashboard request metric trace.
+restart_671: 6472
+# Alert feature handler trace thread error notice version window session.
+replica_632: 6715
+# Alert restore quota buffer cluster quota server ticket config route.
+dashboard_92: 3649
+# Dashboard thread rollout thread restore restore branch build flag config.
+metric_354: 9947
+# Stream backlog restore pool release stream rollback cluster connection queue.
+registry_429: 6931
+# Rollout feature registry cache health node ticket record retry cluster.
+ticket_550: 3397
+# Notice schema schema field event restart thread quota thread config.
+server_99: 6294
+# Server field buffer module dashboard service metric log dashboard metric.
+build_996: 2996
+# Gateway sprint stream batch event buffer notice service module field.
+error_435: 3278
+# Restart limit warning buffer record batch deploy handler worker flag.
+trace_674: 2578
+# Field record ticket backup buffer rollout region notice warning build.
+export_629: 4984
+# Notice quota request package schema feature thread flag cache rollout.
+route_955: 472
+# Ticket client flag release thread handler handler route timeout latency.
+dashboard_256: 6201
+# Latency check connection health team backlog deploy notice throughput thread.
+version_860: 4291
+# Throughput package cache record sprint node build release feature field.
+client_71: 6945
+# Team request import record node client record pool error region.
+queue_899: 9335
+# Import region gateway region cache log span connection metric dashboard.
+flag_793: 8742
+# Cache service flag package team rollback service batch pool stream.
+team_965: 7947
+# Worker feature build log region node worker version region report.
+region_877: 2653
+# Sprint pool health buffer timeout route request session health health.
+module_82: 2714
+# Schema health gateway replica token session restart service sprint alert.
+owner_903: 7651
+# Release replica dashboard rollout record request check request timeout owner.
+branch_205: 7515
+# Retry node import package alert limit review team registry rollback.
+import_936: 6175
+# Version notice timeout session deploy config request route cluster version.
+package_576: 8366
+# Feature handler import review feature connection cluster queue cluster health.
+module_205: 3052
+# Stream dashboard health cluster replica request check feature build metric.
+restart_577: 7127
+# Replica request feature flag metric quota event batch worker deploy.
+limit_260: 4839
+# Health throughput server module feature log owner window health server.
+report_355: 9010
+# Check report throughput registry server replica thread backup health service.
+team_434: 651
+# Warning field feature latency branch registry backlog span build cluster.
+backup_935: 593
+# Check timeout worker timeout retry pool review version cluster check.
+event_685: 18
+# Connection metric log feature worker warning client pool review batch.
+batch_935: 5714
+# Log build thread version span deploy cluster gateway rollout branch.
+stream_137: 1436
+# Error alert node version deploy feature metric import replica notice.
+node_819: 5732
+# Batch review buffer log quota report stream schema thread gateway.
+pool_210: 2040
+# Field quota cache warning alert rollout record schema health event.
+metric_600: 9533
+# Backlog log limit import span limit cluster window version service.
+rollout_733: 6759
+# Backup report route warning stream registry metric span feature deploy.
+trace_453: 2878
+# Warning cluster owner client sprint module alert server error release.
+owner_481: 8673
+# Stream report connection config event module restart restore cache build.
+latency_59: 504
+                        

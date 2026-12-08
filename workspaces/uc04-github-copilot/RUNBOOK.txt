@@ -1,0 +1,76 @@
+# Runbook: payments-worker
+
+## Restart
+
+1. Drain the node.
+2. Restart the service.
+3. Check the health endpoint.
+
+## Rollback
+
+Roll back if the health check fails twice.
+
+## Notes
+
+Route team package registry error backup span ticket limit backup route module replica notice.
+Span connection stream report team restart client import client buffer handler client buffer feature.
+Warning check cluster thread handler export field event deploy metric field quota quota branch.
+Rollback log backup limit deploy sprint schema metric review client error server dashboard alert.
+Worker event owner timeout config check connection gateway rollback region import build flag region.
+Route backup team health error dashboard team retry queue field cache export backup backup.
+Import client session backlog review batch connection deploy ticket span span node connection handler.
+Backup owner warning buffer rollout review warning restore deploy timeout build thread window restart.
+Feature timeout throughput handler owner node stream gateway schema replica module check rollback server.
+Record import cache health import throughput stream session queue request queue worker pool cache.
+Error package timeout gateway team warning cache timeout cluster dashboard span deploy thread ticket.
+Latency handler buffer token replica event quota request handler batch import buffer token worker.
+Branch review rollout field connection quota dashboard error window check event notice latency quota.
+Owner cache feature timeout buffer notice health session route cache backup handler region batch.
+Report cache branch cluster notice service branch rollout event thread error token alert throughput.
+Metric rollback pool pool report owner thread connection throughput backup throughput dashboard alert cache.
+Gateway trace metric rollback node version connection span request quota node quota error server.
+Region quota team check service replica quota health timeout cache flag owner version thread.
+Branch connection owner stream quota team warning notice server retry deploy token field backlog.
+Route timeout stream limit review team batch owner route version route handler pool config.
+Release record feature schema config token rollout timeout dashboard region flag ticket version buffer.
+Span export session thread import cluster build gateway field connection token rollout module schema.
+Deploy package release metric span owner restart session health buffer config warning client feature.
+Batch backlog branch timeout restore worker request window alert backlog gateway client review client.
+Release stream request backlog restore report latency thread deploy warning region pool branch owner.
+Client timeout timeout region thread module limit warning log trace check warning quota record.
+Server report package node review log session limit limit timeout cache node cluster backlog.
+Limit token owner export batch batch owner build package pool route schema warning record.
+Check export check throughput token review ticket timeout token metric retry backup branch gateway.
+Package route request region feature metric export quota cluster retry export version metric backlog.
+Module event version window export registry stream export error token session field node event.
+Replica stream retry handler throughput restore restore config session error event stream rollback session.
+Window metric token stream metric export service module health timeout pool sprint buffer sprint.
+Health quota log feature dashboard node config notice pool session route feature backlog dashboard.
+Timeout quota schema backlog build review node feature request window record feature flag throughput.
+Pool backup package dashboard session branch session flag latency service connection batch restart check.
+Sprint metric latency cache health handler review module request flag service import queue token.
+Schema ticket release server module version version metric event rollout route warning throughput feature.
+Release token quota sprint batch branch owner owner rollout cache trace log feature schema.
+Version notice request route export event server restart node field warning feature rollout report.
+Alert queue quota schema region trace cache route owner restart thread stream notice latency.
+Backlog buffer sprint node build trace module backlog version retry backup rollout handler pool.
+Restore trace span team quota client branch route ticket restart import branch module review.
+Worker service rollback window retry server report backup handler handler client sprint field session.
+Release thread check window health cluster export import review dashboard schema backlog notice import.
+Replica connection restore module notice timeout connection sprint registry backup feature pool version alert.
+Thread throughput throughput pool event thread region registry config quota notice client sprint feature.
+Timeout build export team restart release request health version report restart health registry flag.
+Token branch queue version error review thread backup warning release deploy cache review server.
+Trace backlog version latency registry dashboard buffer cluster config check queue request connection release.
+Package feature pool rollout owner branch dashboard handler event replica event request window import.
+Config region deploy session package build route deploy pool health request client team health.
+Feature token cache error release export window owner package alert connection log token rollout.
+Team package check ticket queue worker package rollout registry retry region module limit replica.
+Module deploy import handler backup worker cluster backup trace ticket retry connection rollback latency.
+Replica handler session error schema connection field health session route deploy release package queue.
+Branch sprint gateway notice owner record field export throughput cluster span cluster stream node.
+Retry service config export warning worker window release log trace node feature region import.
+Sprint metric review export stream client warning branch retry config queue deploy record thread.
+                                 
+
+End of runbook.

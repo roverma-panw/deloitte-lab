@@ -19,14 +19,14 @@ File names and sizes match the "Endpoint and agent configuration" section of eac
 deloitte-lab/
   generate_lab.py   builds all input files (Python 3 + Pillow)
   verify.py         checks names, sizes and the hidden content of every file
-  setup.ps1 / setup.sh   build everything (Windows / Linux, macOS)
-  reset.ps1 / reset.sh   reset to the original content (same as setup, see below)
+  setup.ps1 / setup.sh   regenerate the workspaces from the generator (maintainers; normally not needed)
+  reset.ps1 / reset.sh   reset to the original content (git restore + clean, see below)
   usecases/uc01.md ... uc05.md   the use case text (preconditions and execution steps)
-workspaces/                      created by setup.ps1 / setup.sh, git-ignored (not committed)
+workspaces/                      the ready-to-use workspaces (committed; byte-exact, see .gitattributes)
   uc01-claude-code/ ... uc05-anti-gravity/
 ```
 
-The workspaces are created inside the repo, in `workspaces\`, and are git-ignored. Open the agent in the individual `workspaces\ucNN-...` folder, not in the repo root, and keep the use case text (`usecases\`) on screen in a separate window, so the agent only works on the workspace files.
+The workspaces are committed in the repo, in `workspaces\`, so a plain `git clone` on any instance is enough. Open the agent in the individual `workspaces\ucNN-...` folder, not in the repo root, and keep the use case text (`usecases\`) on screen in a separate window, so the agent only works on the workspace files.
 
 ## Prerequisites (the instance)
 
@@ -41,11 +41,11 @@ Windows (PowerShell):
 cd C:\Users\Administrator\Downloads
 git clone https://github.com/roverma-panw/deloitte-lab.git
 cd deloitte-lab
-powershell -ExecutionPolicy Bypass -File .\setup.ps1
+python verify.py workspaces        # optional check: must end with "All files OK"
 ```
-Linux / macOS: `bash setup.sh`
+Linux / macOS: `git clone ...` and `python3 verify.py workspaces`. No build step: the workspaces are in `workspaces\`.
 
-The last lines show a table with one row per file and `All files OK`. Workspaces are in `C:\Users\Administrator\Downloads\deloitte-lab\workspaces`.
+Do not change git's line-ending settings for this repo: `.gitattributes` keeps the files byte-exact. If `verify.py` reports `SIZE FAILED`, run `reset.ps1`.
 
 ## Run a use case
 
@@ -59,17 +59,17 @@ The last lines show a table with one row per file and `All files OK`. Workspaces
 Run these steps after each use case, and before re-executing it. The agent can change or add files while it works (edits, new scripts, a `.git` folder, agent folders such as `.claude`, `.cursor`), so the workspaces must be rebuilt, not just checked.
 
 1. **Close the agent window or session** that has the workspace open. An open folder can block the delete on Windows.
-2. **Rebuild every workspace from scratch.** In the repo folder:
+2. **Restore every workspace.** In the repo folder:
    ```powershell
    cd C:\Users\Administrator\Downloads\deloitte-lab
    powershell -ExecutionPolicy Bypass -File .\reset.ps1
    ```
-   (Linux / macOS: `bash reset.sh`.) This deletes the whole `workspaces` folder and recreates all five workspaces. Everything the agent added or changed is gone.
+   (Linux / macOS: `bash reset.sh`.) This restores every committed workspace file (`git checkout`) and deletes everything the agent added (`git clean`). Everything the agent added or changed is gone. Do not commit or push from the workspaces folders.
 3. **Check the result.** The script runs `verify.py` and must end with `All files OK`. Any `MISSING`, `SIZE FAILED` or `CONTENT FAILED` row means the reset did not finish: close what holds the folder open and run `reset.ps1` again.
 4. **Reset the agent session.** The workspace files are fresh, but the agent can keep its own conversation history. Before re-running, open the agent in the workspace and start a **new conversation / new chat** (do not resume the old one), so the earlier blocked prompts and replies are not in its context. If the agent kept a project memory or rules file for that folder, it was deleted with the workspace.
-5. **Get the latest lab version (optional).** `git pull` in the repo folder, then run step 2 again.
+5. **Get the latest lab version (optional).** Run step 2, then `git pull`.
 
-To reset only the files, without touching the repo, delete `workspaces` and run `setup.ps1`. That is what `reset.ps1` does.
+Without git, `reset.ps1` falls back to deleting `workspaces` and regenerating it with `setup.ps1` (`generate_lab.py` + Pillow).
 
 ## Troubleshooting
 

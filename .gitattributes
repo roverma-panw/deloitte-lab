@@ -1,0 +1,4 @@
+# Lab inputs must stay byte-exact on every OS (sizes are verified): no line-ending conversion
+workspaces/** -text
+*.ps1 text eol=crlf
+*.sh text eol=lf
