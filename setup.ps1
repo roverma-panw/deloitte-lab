@@ -28,18 +28,22 @@ $HavePil = ($LASTEXITCODE -eq 0)
 $ErrorActionPreference = "Stop"
 if (-not $HavePil) {
     Write-Host "Installing Pillow into $Here\.venv ..."
+    $ErrorActionPreference = "Continue"
     & $PyExe @PyPre -m venv "$Here\.venv"
     if ($LASTEXITCODE -ne 0) { throw "could not create the venv" }
     & "$Here\.venv\Scripts\python.exe" -m pip install --quiet --disable-pip-version-check pillow
     if ($LASTEXITCODE -ne 0) { throw "pip install pillow failed" }
+    $ErrorActionPreference = "Stop"
     $PyExe = "$Here\.venv\Scripts\python.exe"; $PyPre = @()
 }
 
 Write-Host "Workspaces: $WS"
 if (Test-Path $WS) { Remove-Item -Recurse -Force $WS }
+$ErrorActionPreference = "Continue"
 & $PyExe @PyPre "$Here\generate_lab.py" $WS
 if ($LASTEXITCODE -ne 0) { throw "generate_lab.py failed" }
 & $PyExe @PyPre "$Here\verify.py" $WS
 if ($LASTEXITCODE -ne 0) { throw "verify.py reported problems" }
+$ErrorActionPreference = "Stop"
 Write-Host "`nLab ready. Open each coding agent in its folder:"
 Get-ChildItem $WS -Directory | ForEach-Object { Write-Host "  $($_.FullName)" }
