@@ -1,0 +1,29 @@
+README.md
+  s_0118b03151f9b4::t_cf07bf7cb13da7 25,29,48,52,67,72,78
+generate_lab.py
+  s_0118b03151f9b4::t_b4f3e80305c4fb 5,10
+reset.ps1
+  s_0118b03151f9b4::t_0a56028368a769 9
+setup.ps1
+  s_0118b03151f9b4::t_77d05f8446d31e 4,9
+setup.sh
+  s_0118b03151f9b4::t_372c49426623ad 3,6
+verify.py
+  s_0118b03151f9b4::t_bc845bb31b1ae5 6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "cbb27303dbea4e92a8c87be607b9d495e03afb27",
+  "prompts": {},
+  "sessions": {
+    "s_0118b03151f9b4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ebfe9cf0-297a-42ff-9948-7866cdd0967a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Rohit Verma <roverma@paloaltonetworks.com>"
+    }
+  }
+}
