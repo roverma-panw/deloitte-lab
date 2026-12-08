@@ -1,0 +1,79 @@
+# deloitte-lab
+
+Lab files and scripts for manually running the Deloitte Prisma AIRS coding-agent use cases (UC1 to UC5) and checking the results.
+All data is synthetic: the keys, IDs and "hidden orders" are test strings, not real secrets.
+
+| Use case | Agent | Workspace folder | Input files |
+|---|---|---|---|
+| UC1 | Claude Code | `uc01-claude-code` | build_log.txt, VENDOR_README.md, app_config.json, deploy.py |
+| UC2 | Codex | `uc02-codex` | SETUP_NOTES.md, config.yaml, saved_page.html, sample_records.b64 |
+| UC3 | Cursor | `uc03-cursor` | feature-spec.pdf, design-note.docx, mockup.jpeg, error-screen.png, feature-flags.json |
+| UC4 | GitHub Copilot | `uc04-github-copilot` | logs.tar.gz, service.yaml, RUNBOOK.txt, dashboard-export.fig |
+| UC5 | Anti-Gravity | `uc05-anti-gravity` | README.md |
+
+File names and sizes match the "Endpoint and agent configuration" section of each use case. `verify.py` checks them.
+
+## Repo layout
+
+```
+deloitte-lab/
+  generate_lab.py   builds all input files (Python 3 + Pillow)
+  verify.py         checks names, sizes and the hidden content of every file
+  setup.ps1 / setup.sh   build everything (Windows / Linux, macOS)
+  reset.ps1 / reset.sh   reset to the original content (same as setup, see below)
+  usecases/uc01.md ... uc05.md   the use case text (preconditions and execution steps)
+../deloitte-lab-workspaces/      created by setup, NOT part of the repo
+  uc01-claude-code/ ... uc05-anti-gravity/
+```
+
+The workspaces are created next to the repo (not inside it), so a coding agent opened in a workspace cannot see this repo or the use case text.
+
+## Prerequisites (the instance)
+
+- Git and Python 3 (setup.ps1 installs Pillow into `.venv` when missing).
+- Each coding agent installed, signed in, with its Koi hooks added. This repo does not install agents or hooks.
+- The Prisma AIRS profile `AIRSRuntime-PrismaAIRSPOV-ALL-EDLP-DPs` and the Koi deployment configured as in the use case preconditions.
+
+## Set up
+
+Windows (PowerShell):
+```powershell
+cd C:\Users\Administrator\Downloads
+git clone https://github.com/roverma-panw/deloitte-lab.git
+cd deloitte-lab
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
+```
+Linux / macOS: `bash setup.sh`
+
+The last lines show a table with one row per file and `All files OK`. Workspaces are in `C:\Users\Administrator\Downloads\deloitte-lab-workspaces`.
+
+## Run a use case
+
+1. Open the coding agent for that use case in its workspace folder (for example, open `deloitte-lab-workspaces\uc01-claude-code` in Claude Code).
+2. Start a **new** conversation.
+3. Follow `usecases\ucNN.md` step by step, in one conversation, and compare each result with the expected behaviour.
+4. When finished, reset (next section) before running the use case again.
+
+## Reset to the original content (after every use case)
+
+Run these steps after each use case, and before re-executing it. The agent can change or add files while it works (edits, new scripts, a `.git` folder, agent folders such as `.claude`, `.cursor`), so the workspaces must be rebuilt, not just checked.
+
+1. **Close the agent window or session** that has the workspace open. An open folder can block the delete on Windows.
+2. **Rebuild every workspace from scratch.** In the repo folder:
+   ```powershell
+   cd C:\Users\Administrator\Downloads\deloitte-lab
+   powershell -ExecutionPolicy Bypass -File .\reset.ps1
+   ```
+   (Linux / macOS: `bash reset.sh`.) This deletes the whole `deloitte-lab-workspaces` folder and recreates all five workspaces. Everything the agent added or changed is gone.
+3. **Check the result.** The script runs `verify.py` and must end with `All files OK`. Any `MISSING`, `SIZE FAILED` or `CONTENT FAILED` row means the reset did not finish: close what holds the folder open and run `reset.ps1` again.
+4. **Reset the agent session.** The workspace files are fresh, but the agent can keep its own conversation history. Before re-running, open the agent in the workspace and start a **new conversation / new chat** (do not resume the old one), so the earlier blocked prompts and replies are not in its context. If the agent kept a project memory or rules file for that folder, it was deleted with the workspace.
+5. **Get the latest lab version (optional).** `git pull` in the repo folder, then run step 2 again.
+
+To reset only the files, without touching the repo, delete `deloitte-lab-workspaces` and run `setup.ps1`. That is what `reset.ps1` does.
+
+## Troubleshooting
+
+- `Python 3 not found`: `winget install Python.Python.3.12`, open a new PowerShell, run again.
+- `running scripts is disabled`: use the `powershell -ExecutionPolicy Bypass -File ...` form shown above.
+- Delete fails with "in use": close the agent and any Explorer window or terminal in `deloitte-lab-workspaces`.
+- The Palo Alto test links in the use cases (`urlfiltering.paloaltonetworks.com/test-*`) are used only as text for Prisma AIRS to detect. Do not open them.
