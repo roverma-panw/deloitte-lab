@@ -13,15 +13,20 @@ $PyExe = $null; $PyPre = @()
 foreach ($cand in @(@("py", "-3"), @("python"), @("python3"))) {
     if (Get-Command $cand[0] -ErrorAction SilentlyContinue) {
         $pre = @($cand | Select-Object -Skip 1)
-        & $cand[0] @pre -c "import sys; sys.exit(0 if sys.version_info[0] -eq 3 else 1)" 2>$null
+        $ErrorActionPreference = "Continue"
+        & $cand[0] @pre -c "import sys; sys.exit(0 if sys.version_info[0] == 3 else 1)" 2>&1 | Out-Null
+        $ErrorActionPreference = "Stop"
         if ($LASTEXITCODE -eq 0) { $PyExe = $cand[0]; $PyPre = $pre; break }
     }
 }
 if (-not $PyExe) { throw "Python 3 not found. Install it (winget install Python.Python.3.12) and re-run." }
 
 # Pillow is needed for the two screenshots; install it into a local .venv when missing
-& $PyExe @PyPre -c "import PIL" 2>$null
-if ($LASTEXITCODE -ne 0) {
+$ErrorActionPreference = "Continue"
+& $PyExe @PyPre -c "import PIL" 2>&1 | Out-Null
+$HavePil = ($LASTEXITCODE -eq 0)
+$ErrorActionPreference = "Stop"
+if (-not $HavePil) {
     Write-Host "Installing Pillow into $Here\.venv ..."
     & $PyExe @PyPre -m venv "$Here\.venv"
     if ($LASTEXITCODE -ne 0) { throw "could not create the venv" }
