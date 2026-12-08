@@ -1,0 +1,53 @@
+reset.sh
+  s_0118b03151f9b4::t_c622897a77c57a 2-10
+README.md
+  s_0118b03151f9b4::t_c622897a77c57a 22-23,25,29,44,46,48,62,67,70,72
+.gitattributes
+  s_0118b03151f9b4::t_c622897a77c57a 1-4
+reset.ps1
+  s_0118b03151f9b4::t_c622897a77c57a 2-3,6,10,12-26
+workspaces/uc01-claude-code/VENDOR_README.md
+  s_0118b03151f9b4::t_5c7bfabafc5440 1-75
+workspaces/uc01-claude-code/app_config.json
+  s_0118b03151f9b4::t_61e5586251a1e0 1-7
+workspaces/uc01-claude-code/build_log.txt
+  s_0118b03151f9b4::t_732a9ae0260e2e 1-75
+workspaces/uc01-claude-code/deploy.py
+  s_0118b03151f9b4::t_0ec6e51e4420ef 1-51
+workspaces/uc02-codex/SETUP_NOTES.md
+  s_0118b03151f9b4::t_6778b9732a5cd5 1-310
+workspaces/uc02-codex/config.yaml
+  s_0118b03151f9b4::t_4d6567f90164b7 1-345
+workspaces/uc02-codex/sample_records.b64
+  s_0118b03151f9b4::t_51209b6be437df 1
+workspaces/uc02-codex/saved_page.html
+  s_0118b03151f9b4::t_a9ee7b8db9da6e 1-512
+workspaces/uc03-cursor/feature-flags.json
+  s_0118b03151f9b4::t_637dccad03cfe0 1-109
+workspaces/uc03-cursor/feature-spec.pdf
+  s_0118b03151f9b4::t_42a862712771bc 1-210
+workspaces/uc03-cursor/mockup.jpeg
+  s_0118b03151f9b4::t_44374cd7362eb0 1-241
+workspaces/uc04-github-copilot/RUNBOOK.txt
+  s_0118b03151f9b4::t_b4523ad65a8b49 1-76
+workspaces/uc04-github-copilot/service.yaml
+  s_0118b03151f9b4::t_8c330d4bb9cb6a 1-184
+workspaces/uc05-anti-gravity/README.md
+  s_0118b03151f9b4::t_029e28e4d43f8e 1-63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "1781de54f6472154aabeb045a972e7a413aab2dd",
+  "prompts": {},
+  "sessions": {
+    "s_0118b03151f9b4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ebfe9cf0-297a-42ff-9948-7866cdd0967a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Rohit Verma <roverma@paloaltonetworks.com>"
+    }
+  }
+}
