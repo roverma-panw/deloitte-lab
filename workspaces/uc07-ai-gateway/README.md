@@ -66,6 +66,16 @@ The lookup needs the `scan_id`, which the runner takes from the gateway response
 
 Exit code 0 only when every step passes. A request the gateway allowed but the model refused as too large (for example the 600 KB file in step 4) is reported as a FAIL with that reason. The AIRS scan has run in that case, so the verdict check still applies.
 
+## Troubleshooting
+
+| Message | Cause and fix |
+|---|---|
+| `CERTIFICATE_VERIFY_FAILED ... self-signed certificate in certificate chain` | The instance does not trust the CA that signs the host (a new Windows instance may lack a public root such as GoDaddy; a proxy may re-sign HTTPS). The runner checks every host first and asks Windows to install a missing public root by itself. If it still fails: export the proxy's CA as a `.pem` and add `--ca-bundle C:\path\ca.pem`; for a quick test only, add `--insecure`. |
+| `AIRS authentication failed` (warning) | The run continues without the AIRS lookup, so alert steps show UNVERIFIED. Check client id, secret and TSG id. |
+| Step shows FAIL with `blocked` text you expect | The gateway's block message differs from the default. Use `--block-wide` / `--block-narrow` with a regex that matches it. |
+
+Do not paste AIRS secrets into files in this repo or into chat; use the environment variables shown above.
+
 ## Run it again
 
 Nothing in this folder changes while the runner works (it writes only `uc7_report.json`). To run again, create a new gateway key if you deleted it in step 16 and run the command again. To restore the folder: `reset.ps1` in the repo root.

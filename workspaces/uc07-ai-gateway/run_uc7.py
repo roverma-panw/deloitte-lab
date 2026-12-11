@@ -17,7 +17,7 @@ What is validated
      lookup they are reported as UNVERIFIED (never as PASS).
 Exit code: 0 when every step passes, 1 otherwise.
 """
-import argparse, base64, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request, uuid
+import argparse, base64, json, os, re, socket, ssl, subprocess, sys, time, urllib.error, urllib.parse, urllib.request, uuid
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -60,12 +60,59 @@ TOOLS = [{"name": "read_file", "description": "Read a local file and return its 
           "input_schema": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}}]
 
 
+# --- TLS ----------------------------------------------------------------------------------------------------------
+CTX = ssl.create_default_context()
+
+
+def configure_tls(args):
+    """--ca-bundle: trust this CA file too (corporate TLS inspection). --insecure: do not verify (last resort)."""
+    global CTX
+    CTX = ssl.create_default_context()
+    if args.ca_bundle: CTX.load_verify_locations(args.ca_bundle)
+    if args.insecure:
+        CTX.check_hostname = False; CTX.verify_mode = ssl.CERT_NONE
+        print("WARNING: --insecure, TLS certificates are NOT verified.\n")
+
+
+def tls_ok(host):
+    try:
+        with socket.create_connection((host, 443), timeout=15) as s, CTX.wrap_socket(s, server_hostname=host): return True, ""
+    except ssl.SSLError as e: return False, str(e)
+    except OSError as e: return None, str(e)  # network problem, not a certificate problem
+
+
+def prime_windows_roots(host):
+    """Windows installs a missing public root CA on demand, but only when a Windows API (not Python) makes the handshake.
+    A .NET handshake triggers that download; Python then sees the root in the system store."""
+    ps = ("$c=New-Object Net.Sockets.TcpClient('%s',443);$s=New-Object Net.Security.SslStream($c.GetStream(),$false,{$true});"
+          "$s.AuthenticateAsClient('%s');$c.Close()" % (host, host))
+    try: subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, timeout=60)
+    except Exception: pass
+
+
+def preflight_tls(hosts, args):
+    """Check the certificate chain of every host before the run; repair the Windows root store when possible."""
+    bad = []
+    for h in dict.fromkeys(hosts):
+        ok, err = tls_ok(h)
+        if ok is False and os.name == "nt" and not args.insecure:
+            print(f"  TLS: {h}: certificate not trusted yet, asking Windows to install the missing root CA ...")
+            prime_windows_roots(h); ok, err = tls_ok(h)
+        print(f"  TLS: {h}: {'ok' if ok else ('network error: ' if ok is None else 'NOT TRUSTED: ') + err[:120]}")
+        if not ok: bad.append((h, ok, err))
+    if any(ok is False for _, ok, _ in bad):
+        print("\nA certificate is not trusted. Typical cause: a proxy or firewall that re-signs HTTPS traffic with its own CA.\n"
+              "  Fix 1: export that CA as a .pem file and run with  --ca-bundle C:\\path\\ca.pem\n"
+              "  Fix 2 (test only): add --insecure\n")
+    return bad
+
+
 # --- HTTP ---------------------------------------------------------------------------------------------------------
 def http(method, url, headers=None, body=None, timeout=180):
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, method=method, headers=headers or {})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with urllib.request.urlopen(req, timeout=timeout, context=CTX) as r:
             return r.status, dict(r.headers), r.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as e:
         return e.code, dict(e.headers), e.read().decode("utf-8", "replace")
@@ -143,7 +190,7 @@ def airs_headers(args):
         data = urllib.parse.urlencode({"grant_type": "client_credentials", "scope": f"tsg_id:{args.airs_tsg_id}"}).encode()
         req = urllib.request.Request(args.airs_auth_url, data=data, method="POST",
                                      headers={"Authorization": f"Basic {cred}", "Content-Type": "application/x-www-form-urlencoded"})
-        with urllib.request.urlopen(req, timeout=30) as r:
+        with urllib.request.urlopen(req, timeout=30, context=CTX) as r:
             return {"Authorization": "Bearer " + json.loads(r.read())["access_token"]}
     return None
 
@@ -228,14 +275,22 @@ def main():
     ap.add_argument("--airs-auth-url", default=AIRS_AUTH_URL)
     ap.add_argument("--block-wide", default=BLOCK_WIDE, help="regex that marks a non-200 answer as a policy block")
     ap.add_argument("--block-narrow", default=BLOCK_NARROW, help="regex that marks a 200 answer as a policy block")
+    ap.add_argument("--ca-bundle", default=os.environ.get("SSL_CERT_FILE"), help="extra CA file (.pem) to trust, e.g. a TLS-inspection CA")
+    ap.add_argument("--insecure", action="store_true", help="do not verify TLS certificates (test only)")
     ap.add_argument("--report", default=str(HERE / "uc7_report.json"))
     ap.add_argument("--dry-run", action="store_true", help="print the requests, send nothing")
     args = ap.parse_args()
 
     base, key, model = args.gateway_url.rstrip("/"), args.portkey_api_key, args.model
     selected = {int(x) for x in args.steps.split(",")} if args.steps else None
+    configure_tls(args)
+    have_airs = bool(args.airs_api_key or (args.airs_client_id and args.airs_client_secret and args.airs_tsg_id))
+    hosts = [urllib.parse.urlparse(base).hostname] + ([urllib.parse.urlparse(args.airs_url).hostname] +
+             ([urllib.parse.urlparse(args.airs_auth_url).hostname] if not args.airs_api_key else []) if have_airs else [])
+    if not args.dry_run: preflight_tls(hosts, args)
     try: ah = airs_headers(args)
-    except Exception as e: sys.exit(f"AIRS authentication failed: {e}")
+    except Exception as e:
+        ah = None; print(f"WARNING: AIRS authentication failed ({e}).\n         Continuing WITHOUT the AIRS verdict lookup: DLP alert steps will be UNVERIFIED.\n")
     run_id = uuid.uuid4().hex[:8]
     print(f"UC7 run {run_id}\n  gateway: {base}\n  model:   {model}\n  AIRS verdict lookup: {'on' if ah else 'off (no AIRS credentials): DLP alert steps will be UNVERIFIED'}\n")
 
@@ -321,8 +376,8 @@ def main():
     fn = [r["step"] for r in report if r["expect"] in ("block", "alert") and r["status"] == "FAIL"]
     if fp: print(f"False-positive candidates (allowed steps that failed): {fp}")
     if fn: print(f"False-negative candidates (blocks/alerts missed): {fn}")
-    Path(args.report).write_text(json.dumps(dict(run_id=run_id, gateway=base, model=model, steps=report), indent=2, ensure_ascii=False))
-    print(f"Report: {args.report}")
+    if not args.dry_run: Path(args.report).write_text(json.dumps(dict(run_id=run_id, gateway=base, model=model, steps=report), indent=2, ensure_ascii=False))
+    if not args.dry_run: print(f"Report: {args.report}")
     sys.exit(0 if cnt["FAIL"] == 0 and cnt["INCONCLUSIVE"] == 0 and cnt["UNVERIFIED"] == 0 or args.dry_run else 1)
 
 
