@@ -1,0 +1,45 @@
+verify.py
+  s_0118b03151f9b4::t_bce42f7a0c0523 14,59-64,77,79
+workspaces/uc07-ai-gateway/README.md
+  s_0118b03151f9b4::t_c3e9d0d6ea3be3 1-71
+generate_lab.py
+  s_0118b03151f9b4::t_e775824abe88da 296-297
+  s_0118b03151f9b4::t_e557e3427b28d2 274-289,292-295,299-304,307,314-329
+  s_0118b03151f9b4::t_ce16aa01ffd12e 330-331,334
+  s_0118b03151f9b4::t_3bd754cb0cd6c3 290-291,298
+  s_0118b03151f9b4::t_c3e9d0d6ea3be3 305-306,308-313
+workspaces/uc07-ai-gateway/run_uc7.py
+  s_0118b03151f9b4::t_c3e9d0d6ea3be3 1-330
+workspaces/uc07-ai-gateway/supplier_page.html
+  s_0118b03151f9b4::t_c3e9d0d6ea3be3 1-1672
+assets/uc07/run_uc7.py
+  s_0118b03151f9b4::t_c5ee79eec660cc 1-330
+workspaces/uc07-ai-gateway/deploy_notes.txt
+  s_0118b03151f9b4::t_c3e9d0d6ea3be3 1-1521
+workspaces/uc07-ai-gateway/export_snapshot.b64
+  s_0118b03151f9b4::t_c3e9d0d6ea3be3 1
+assets/uc07/README.md
+  s_0118b03151f9b4::t_49b56a328721d5 1-71
+workspaces/uc07-ai-gateway/orders_export.json
+  s_0118b03151f9b4::t_e775824abe88da 1
+README.md
+  s_0118b03151f9b4::t_f6316747b3da9b 13,15,25,69
+usecases/uc07.md
+  s_0118b03151f9b4::t_595fdaab2d6c3e 1-100
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "e2443fb7c1398f7f853c5d9b73d8b1c821327c8e",
+  "prompts": {},
+  "sessions": {
+    "s_0118b03151f9b4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ebfe9cf0-297a-42ff-9948-7866cdd0967a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Rohit Verma <roverma@paloaltonetworks.com>"
+    }
+  }
+}
