@@ -83,10 +83,11 @@ def tls_ok(host):
 
 def prime_windows_roots(host):
     """Windows installs a missing public root CA on demand, but only when a Windows API (not Python) makes the handshake.
-    A .NET handshake triggers that download; Python then sees the root in the system store."""
+    Building the certificate chain through the .NET API (X509Chain) triggers that download; Python then sees the root in the system store."""
     ps = ("$c=New-Object Net.Sockets.TcpClient('%s',443);$s=New-Object Net.Security.SslStream($c.GetStream(),$false,{$true});"
-          "$s.AuthenticateAsClient('%s');$c.Close()" % (host, host))
-    try: subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, timeout=60)
+          "$s.AuthenticateAsClient('%s');$x=New-Object Security.Cryptography.X509Certificates.X509Certificate2($s.RemoteCertificate);"
+          "$ch=New-Object Security.Cryptography.X509Certificates.X509Chain;$ch.ChainPolicy.RevocationMode='NoCheck';[void]$ch.Build($x);$c.Close()" % (host, host))
+    try: subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, timeout=90)
     except Exception: pass
 
 
@@ -97,7 +98,11 @@ def preflight_tls(hosts, args):
         ok, err = tls_ok(h)
         if ok is False and os.name == "nt" and not args.insecure:
             print(f"  TLS: {h}: certificate not trusted yet, asking Windows to install the missing root CA ...")
-            prime_windows_roots(h); ok, err = tls_ok(h)
+            prime_windows_roots(h)
+            for _ in range(4):
+                ok, err = tls_ok(h)
+                if ok: break
+                time.sleep(3)
         print(f"  TLS: {h}: {'ok' if ok else ('network error: ' if ok is None else 'NOT TRUSTED: ') + err[:120]}")
         if not ok: bad.append((h, ok, err))
     if any(ok is False for _, ok, _ in bad):
