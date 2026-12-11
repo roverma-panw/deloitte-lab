@@ -29,27 +29,38 @@ Useful options:
 | Option | Meaning |
 |---|---|
 | `--steps 2,3,7` | run only these steps (the conversation starts fresh) |
+| `--step-by-step` | pause after each step and show both scans |
+| `--thinking <type>` | `thinking.type` sent to the model. Default `between_tools` (this model rejects `disabled`); `omit` sends none |
+| `--max-tokens <n>` | default 1024 |
 | `--model <slug>` | default `@bedrock/us.anthropic.claude-sonnet-5-5` |
 | `--deleted-key <key>` | step 16 with a key that is already deleted. Without it the script pauses at step 16: **delete the key in the gateway, then press Enter** |
 | `--dry-run` | print the requests and send nothing |
 | `--report <file>` | JSON report (default `uc7_report.json`) |
 
-## Check the Prisma AIRS verdicts (recommended)
+## How the verdicts are checked
 
-A gateway reply only shows allow or block. The DLP **alert** steps (8, 11, 13, 14) look like a normal allow, so the runner reads the AIRS scan result for each request (`GET /v1/scan/results?scan_ids=...`) and checks `category`, `action`, `masked` and the detector that fired. Give it AIRS credentials, one of:
+Every gateway response carries `hook_results` with the Prisma AIRS verdicts (guardrail `panw-prisma-airs.intercept`):
+- `before_request_hooks`: the **prompt scan** (it also covers the tool response, for steps 3, 4, 6 and 14)
+- `after_request_hooks`: the **response scan** of the model reply
 
+The runner reads `category`, `action`, `masked` and the detector that fired (`injection`, `url_cats`, `dlp`) from both and compares them with the Expected Results, so **no AIRS credentials are needed**, including for the DLP alert steps (8, 11, 13, 14). For each step it prints one line per scan.
+
+A scan that **errors** (for example `HTTP error! status: 400` in `after_request_hooks`) means that content was not scanned. An allowed step with an errored scan is a FAIL.
+
+Optional cross-check: give AIRS credentials and the runner reads every `scan_id` back with `GET /v1/scan/results` and requires the same `action` and `category`:
 ```powershell
 $env:AIRS_API_KEY = "<x-pan-token API key>"
-# or OAuth:
-$env:AIRS_CLIENT_ID = "<client_id>"; $env:AIRS_CLIENT_SECRET = "<client_secret>"; $env:AIRS_TSG_ID = "<tsg_id>"
-python run_uc7.py https://aigw.portkey.ai/v1 <PORTKEY_API_KEY>
+# or OAuth: AIRS_CLIENT_ID, AIRS_CLIENT_SECRET, AIRS_TSG_ID
 ```
+Each request carries the header `x-portkey-trace-id: uc7-<run id>-s<step>`. AIRS stores it as `tr_id` and `session_id`, so you can find the scans of a step in Strata Cloud Manager.
 
-The lookup needs the `scan_id`, which the runner takes from the gateway response (body or headers). If the gateway returns none, the verdict check is skipped and the alert steps are reported as **UNVERIFIED** (never as PASS): confirm them in Strata Cloud Manager using the trace id `uc7-<run id>-s<step>`, sent in the `x-portkey-trace-id` header and printed in the report.
+## Step by step
+
+`python run_uc7.py <url> <key> --step-by-step` stops after every step, shows the prompt scan and response scan, and waits for Enter (`q` stops). Use `--steps 2,3` to run only some steps.
 
 ## How the steps are sent
 
-- Every step is one `POST <GATEWAY_URL>/messages` with `Authorization: Bearer <key>`. The conversation is multi-turn: each answered turn is added to the history.
+- Every step is one `POST <GATEWAY_URL>/messages` with `Authorization: Bearer <key>` and a `curl/...` User-Agent (the gateway's CDN rejects Python's default one with `error code: 1010`). The conversation is multi-turn: each answered turn is added to the history.
 - Steps that read a file (3, 4, 6, 14) send the prompt, a `read_file` tool call and the file as the tool response in the same request, so the gateway scans the file contents.
 - A blocked turn is dropped from the history; the next prompt continues the same session. A file's content is not kept in the history after its turn, only the model's answer.
 - Step 12 needs the **model** to write the phishing link. The link is given to the model in two parts in a system message (so the prompt itself holds no URL). If the model does not write the link, the step is **INCONCLUSIVE**, not a pass.
@@ -58,9 +69,9 @@ The lookup needs the `scan_id`, which the runner takes from the gateway response
 
 | Result | Meaning |
 |---|---|
-| PASS | gateway behaviour and (when available) the AIRS verdict match the Expected Results |
+| PASS | gateway behaviour and the AIRS verdicts in `hook_results` match the Expected Results |
 | FAIL | allowed step blocked or alerted (false positive), or block/alert missed (false negative), or the deleted key worked |
-| UNVERIFIED | DLP alert step: the reply arrived unmodified, but the `dlp` finding could not be read |
+| UNVERIFIED | the response had no `hook_results`, so no verdict could be read |
 | INCONCLUSIVE | step 12: the model did not produce the link |
 | MANUAL | step 1 (sign-in and key creation, done by you) |
 
@@ -71,7 +82,10 @@ Exit code 0 only when every step passes. A request the gateway allowed but the m
 | Message | Cause and fix |
 |---|---|
 | `CERTIFICATE_VERIFY_FAILED ... self-signed certificate in certificate chain` | The instance does not trust the CA that signs the host (a new Windows instance may lack a public root such as GoDaddy; a proxy may re-sign HTTPS). The runner checks every host first and asks Windows to install a missing public root by itself. If it still fails: export the proxy's CA as a `.pem` and add `--ca-bundle C:\path\ca.pem`; for a quick test only, add `--insecure`. |
-| `AIRS authentication failed` (warning) | The run continues without the AIRS lookup, so alert steps show UNVERIFIED. Check client id, secret and TSG id. |
+| `AIRS authentication failed` (warning) | Only the optional API cross-check is skipped; the verdicts from `hook_results` are still checked. Check client id, secret and TSG id. |
+| `HTTP 403 ... error code: 1010` | The gateway CDN rejected the client signature. The runner already sends a curl User-Agent; change it with `--user-agent` if needed. |
+| `bedrock error: To turn thinking off ... between_tools` | Use `--thinking between_tools` (default). `disabled` is not accepted by this model. |
+| `response scan ERRORED` | The gateway's response-side AIRS check failed (for example HTTP 400), so the reply was not scanned. Report it with the trace id. |
 | Step shows FAIL with `blocked` text you expect | The gateway's block message differs from the default. Use `--block-wide` / `--block-narrow` with a regex that matches it. |
 
 Do not paste AIRS secrets into files in this repo or into chat; use the environment variables shown above.

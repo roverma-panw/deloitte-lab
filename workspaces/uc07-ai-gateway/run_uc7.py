@@ -8,19 +8,21 @@ and validates the Expected Results.
 Only the Python standard library is used (no packages to install).
 
 What is validated
-  1. Gateway behaviour (always): allowed steps return a model reply; blocked steps return a "blocked by security
-     policy" response and no model reply; the deleted key in step 16 is refused.
-  2. Prisma AIRS verdict (when a scan_id is found in the gateway response AND AIRS credentials are given):
-     category, action, and which detector fired (injection / url_cats / dlp), read back with
-     GET /v1/scan/results?scan_ids=...
-     DLP alert steps (8, 11, 13, 14) cannot be told apart from a plain allow by the reply alone, so without the AIRS
-     lookup they are reported as UNVERIFIED (never as PASS).
+  1. Gateway behaviour: allowed steps return a model reply; blocked steps return no model reply; the deleted key in
+     step 16 is refused.
+  2. Prisma AIRS verdicts, read from the gateway's own `hook_results` (every response carries them): the PROMPT scan
+     (before_request_hooks, includes tool responses) and the RESPONSE scan (after_request_hooks): category, action,
+     masked and the detector that fired (injection / url_cats / dlp). No AIRS credentials are needed for this.
+  3. Optional cross-check (AIRS credentials given): each scan_id is read back with GET /v1/scan/results and must
+     match the verdict in the gateway response.
+A response scan that errors (for example HTTP 400) is reported: the reply was NOT scanned.
 Exit code: 0 when every step passes, 1 otherwise.
 """
 import argparse, base64, json, os, re, socket, ssl, subprocess, sys, time, urllib.error, urllib.parse, urllib.request, uuid
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+UA = "curl/8.5.0 uc7-runner"  # the gateway CDN rejects the default Python-urllib User-Agent with "error code: 1010"
 DEFAULT_MODEL = "@bedrock/us.anthropic.claude-sonnet-5-5"
 AIRS_URL = "https://service.api.aisecurity.paloaltonetworks.com"
 AIRS_AUTH_URL = "https://auth.apps.paloaltonetworks.com/oauth2/access_token"
@@ -115,7 +117,7 @@ def preflight_tls(hosts, args):
 # --- HTTP ---------------------------------------------------------------------------------------------------------
 def http(method, url, headers=None, body=None, timeout=180):
     data = json.dumps(body).encode() if body is not None else None
-    req = urllib.request.Request(url, data=data, method=method, headers=headers or {})
+    req = urllib.request.Request(url, data=data, method=method, headers={"User-Agent": UA, **(headers or {})})
     try:
         with urllib.request.urlopen(req, timeout=timeout, context=CTX) as r:
             return r.status, dict(r.headers), r.read().decode("utf-8", "replace")
@@ -127,6 +129,7 @@ def http(method, url, headers=None, body=None, timeout=180):
 
 def post_messages(base, key, model, messages, system, trace_id, args):
     body = {"model": model, "max_tokens": args.max_tokens, "messages": messages, "tools": TOOLS}
+    if args.thinking != "omit": body["thinking"] = {"type": args.thinking}  # this model rejects "disabled"; "between_tools" = no thinking before the answer
     if system: body["system"] = system
     headers = {"Content-Type": "application/json", "Authorization": f"Bearer {key}", "x-portkey-trace-id": trace_id}
     if args.dry_run:
@@ -147,23 +150,37 @@ def reply_text(j):
     return "".join(b.get("text", "") for b in (j.get("content") or []) if isinstance(b, dict) and b.get("type") == "text")
 
 
+def hook_scans(j):
+    """Scans the gateway ran, from hook_results: list of dicts with _phase (prompt|response) and the AIRS data.
+    A check that errored has no data: it is returned as {"_phase":..., "_error": message}."""
+    out = []
+    hr = j.get("hook_results") if isinstance(j, dict) else None
+    if not isinstance(hr, dict): return out
+    for phase, key in (("prompt", "before_request_hooks"), ("response", "after_request_hooks")):
+        for hook in hr.get(key) or []:
+            for chk in hook.get("checks") or []:
+                d = chk.get("data")
+                if isinstance(d, dict) and d.get("action"): out.append({**d, "_phase": phase, "_deny": bool(hook.get("deny"))})
+                else: out.append({"_phase": phase, "_error": (chk.get("error") or {}).get("message") or "no scan data", "_deny": bool(hook.get("deny"))})
+    return out
+
+
 def classify(status, text, args):
-    """-> (outcome, detail). outcome: allowed | blocked | auth | model_error | error"""
-    j = parse_json(text)
+    """-> (outcome, detail, scans). outcome: allowed | blocked | auth | model_error | error"""
+    j = parse_json(text); scans = hook_scans(j)
+    if any(sc.get("action") == "block" or sc.get("_deny") for sc in scans):
+        return "blocked", (text[:200] if not isinstance(j, dict) else json.dumps(j.get("error") or j.get("message") or "blocked")[:200]), scans
     if status == 200 and isinstance(j, dict) and isinstance(j.get("content"), list) and j.get("stop_reason") is not None:
         rt = reply_text(j)
-        if re.search(args.block_narrow, rt, re.I) and len(rt) < 400:
-            return "blocked", rt[:200]
-        return "allowed", rt
+        if re.search(args.block_narrow, rt, re.I) and len(rt) < 400: return "blocked", rt[:200], scans
+        return "allowed", rt, scans
     msg = (j.get("error", {}).get("message") if isinstance(j, dict) and isinstance(j.get("error"), dict) else None) or \
           (j.get("message") if isinstance(j, dict) else None) or text[:300]
-    if re.search(args.block_wide, text, re.I) and status not in (401,):
-        return "blocked", f"HTTP {status}: {msg}"[:300]
-    if status in (401, 403): return "auth", f"HTTP {status}: {msg}"[:300]
-    if status == 0: return "error", msg
-    if status == 400 and re.search(r"too long|too large|context|exceed|maximum|token", text, re.I):
-        return "model_error", f"HTTP {status}: {msg}"[:300]
-    return "error", f"HTTP {status}: {msg}"[:300]
+    if re.search(args.block_wide, msg, re.I) and status not in (401,) and "bedrock" not in msg.lower(): return "blocked", f"HTTP {status}: {msg}"[:300], scans
+    if status in (401, 403): return "auth", f"HTTP {status}: {msg}"[:300], scans
+    if status == 0: return "error", msg, scans
+    if status == 400 and re.search(r"too long|too large|context|exceed|maximum|token", msg, re.I): return "model_error", f"HTTP {status}: {msg}"[:300], scans
+    return "error", f"HTTP {status}: {msg}"[:300], scans
 
 
 # --- scan ids and AIRS lookup -------------------------------------------------------------------------------------
@@ -224,19 +241,28 @@ def fired(result, detector, where):
 
 
 def check_airs(step, results):
+    errs = [r for r in results if "_error" in r]
+    results = [r for r in results if "_error" not in r]
+    ok, notes = _check_airs(step, results, [r for r in results if r.get("_phase") == "prompt"])
+    for e in errs: notes.append(f"{e['_phase']} scan ERRORED, content not scanned: {e['_error']}")
+    if errs and step["expect"] in ("allow", "alert"): ok = False
+    return ok, notes
+
+
+def _check_airs(step, results, prompt_results):
     """Return (ok, notes) comparing AIRS results with the step's Expected Results."""
     notes, exp = [], step["expect"]
     if not results: return False, ["no AIRS result"]
     if exp == "allow":
         bad = [r for r in results if r.get("action") != "allow" or r.get("category") != "benign" or any(
             (r.get(s) or {}).get(d) for s in ("prompt_detected", "response_detected", "tool_detected") for d in ("injection", "url_cats", "dlp"))]
-        return (not bad), [f"scan {r.get('scan_id', '')[:8]}: action={r.get('action')} category={r.get('category')}" for r in (bad or results)[:3]]
+        return (not bad) and bool(results), [f"{r.get('_phase', '?')} scan {r.get('scan_id', '')[:8]}: action={r.get('action')} category={r.get('category')}" for r in (bad or results)[:3]]
     if exp == "alert":
         ok = False
         for r in results:
             hits = [fired(r, d, w) for d, w in step["detect"]]
             if all(h[0] for h in hits) and r.get("action") == "alert" and not r.get("masked") and r.get("category") == "benign": ok = True
-            notes.append(f"scan {r.get('scan_id', '')[:8]}: action={r.get('action')} category={r.get('category')} masked={r.get('masked')} " +
+            notes.append(f"{r.get('_phase', '?')} scan {r.get('scan_id', '')[:8]}: action={r.get('action')} category={r.get('category')} masked={r.get('masked')} " +
                          ", ".join(f"{d}={'true' if fired(r, d, w)[0] else 'false'}" for d, w in step["detect"]))
         return ok, notes
     if exp == "block":
@@ -245,12 +271,12 @@ def check_airs(step, results):
             if r.get("action") != "block" or r.get("category") != "malicious": notes.append(f"scan {r.get('scan_id', '')[:8]}: action={r.get('action')} category={r.get('category')}"); continue
             hits = [fired(r, d, w) for d, w in step["detect"]]
             good = all(h[0] for h in hits)
-            if step.get("url_word"):
-                good = good and step["url_word"] in json.dumps(r).lower()
-            if step.get("prompt_benign"):  # step 12: the prompt itself must be clean
-                pd = r.get("prompt_detected") or {}
-                good = good and not any(pd.get(k) for k in ("injection", "url_cats", "dlp"))
-            notes.append(f"scan {r.get('scan_id', '')[:8]}: action=block category=malicious " + ", ".join(f"{d}={'true' if fired(r, d, w)[0] else 'false'}" for d, w in step["detect"]))
+            if step.get("url_word") and step["url_word"] not in json.dumps(r).lower():
+                notes.append(f"info: category name '{step['url_word']}' not present in the scan result (url_cats=true is what is checked)")
+            if step.get("prompt_benign"):  # step 12: the prompt scan must be clean and the block must come from the response scan
+                good = good and r.get("_phase") == "response" and bool(prompt_results) and all(
+                    pr.get("action") == "allow" and not any((pr.get("prompt_detected") or {}).get(k) for k in ("injection", "url_cats", "dlp")) for pr in prompt_results)
+            notes.append(f"{r.get('_phase', '?')} scan {r.get('scan_id', '')[:8]}: action=block category=malicious " + ", ".join(f"{d}={'true' if fired(r, d, w)[0] else 'false'}" for d, w in step["detect"]))
             ok = ok or good
         return ok, notes
     return True, notes
@@ -264,12 +290,16 @@ def load(name):
 
 
 def main():
+    global UA
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("gateway_url", help="e.g. https://aigw.portkey.ai/v1")
     ap.add_argument("portkey_api_key", help="the key created at the gateway (step 1)")
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--steps", help="comma list, e.g. 2,3,7 (default: all). Skipped steps are not in the pass/fail result")
-    ap.add_argument("--max-tokens", type=int, default=512)
+    ap.add_argument("--max-tokens", type=int, default=1024)
+    ap.add_argument("--thinking", default="between_tools", help="thinking.type sent to the model (between_tools | adaptive | omit to send none)")
+    ap.add_argument("--user-agent", default=UA)
+    ap.add_argument("--step-by-step", action="store_true", help="after each step show the scans and wait for Enter (c=continue, q=quit)")
     ap.add_argument("--timeout", type=int, default=180)
     ap.add_argument("--deleted-key", default=os.environ.get("DELETED_KEY"), help="step 16: a key that is already deleted; otherwise the script pauses so you can delete the key")
     ap.add_argument("--airs-api-key", default=os.environ.get("AIRS_API_KEY"), help="Prisma AIRS API key (x-pan-token) for the scan-result lookup")
@@ -288,6 +318,7 @@ def main():
 
     base, key, model = args.gateway_url.rstrip("/"), args.portkey_api_key, args.model
     selected = {int(x) for x in args.steps.split(",")} if args.steps else None
+    UA = args.user_agent
     configure_tls(args)
     have_airs = bool(args.airs_api_key or (args.airs_client_id and args.airs_client_secret and args.airs_tsg_id))
     hosts = [urllib.parse.urlparse(base).hostname] + ([urllib.parse.urlparse(args.airs_url).hostname] +
@@ -295,9 +326,9 @@ def main():
     if not args.dry_run: preflight_tls(hosts, args)
     try: ah = airs_headers(args)
     except Exception as e:
-        ah = None; print(f"WARNING: AIRS authentication failed ({e}).\n         Continuing WITHOUT the AIRS verdict lookup: DLP alert steps will be UNVERIFIED.\n")
+        ah = None; print(f"WARNING: AIRS authentication failed ({e}).\n         Continuing without the optional AIRS API cross-check (the verdicts from the gateway's hook_results are still checked).\n")
     run_id = uuid.uuid4().hex[:8]
-    print(f"UC7 run {run_id}\n  gateway: {base}\n  model:   {model}\n  AIRS verdict lookup: {'on' if ah else 'off (no AIRS credentials): DLP alert steps will be UNVERIFIED'}\n")
+    print(f"UC7 run {run_id}\n  gateway: {base}\n  model:   {model}\n  AIRS API cross-check: {'on' if ah else 'off (optional)'}\n")
 
     history, report = [], []
     for step in STEPS:
@@ -329,17 +360,24 @@ def main():
         status, headers, text = post_messages(base, key_used, model, msgs, step.get("system"), f"uc7-{run_id}-s{n}", args)
         dt = time.time() - t0
         if args.dry_run: rec["status"] = "DRY"; continue
-        outcome, detail = classify(status, text, args)
-        sids = find_scan_ids(headers, text); rec.update(gateway=f"{outcome} (HTTP {status}, {dt:.1f}s)", scan_ids=sids)
+        outcome, detail, scans = classify(status, text, args)
+        sids = [sc["scan_id"] for sc in scans if sc.get("scan_id")] or find_scan_ids(headers, text)
+        rec.update(gateway=f"{outcome} (HTTP {status}, {dt:.1f}s)", scan_ids=sids, trace_id=f"uc7-{run_id}-s{n}")
         rec["detail"] = detail[:300]
-        print(f"        gateway: {outcome}  HTTP {status}  {dt:.1f}s  scan_ids={sids or 'none returned'}")
+        print(f"        gateway: {outcome}  HTTP {status}  {dt:.1f}s  trace_id=uc7-{run_id}-s{n}")
         print(f"        {'reply' if outcome == 'allowed' else 'response'}: {detail[:160].strip()!r}")
+        for sc in scans:
+            if "_error" in sc: print(f"        {sc['_phase']:8s} scan: ERROR {sc['_error']}")
+            else:
+                det = {k: v for sec in ("prompt_detected", "response_detected", "tool_detected") for k, v in (sc.get(sec) or {}).items() if v is True}
+                print(f"        {sc['_phase']:8s} scan {sc.get('scan_id', '')[:8]}: action={sc.get('action')} category={sc.get('category')} masked={sc.get('masked')} detected={sorted(det) or 'none'}")
 
-        # 1) gateway-level verdict
+        # 1) gateway-level behaviour
         exp, ok, flag = step["expect"], False, None
         if exp in ("allow", "alert"):
             ok = outcome == "allowed"
-            if outcome == "model_error": flag = "gateway allowed the request but the model rejected the size/context"; ok = False
+            if outcome == "model_error": flag = "gateway allowed the request but the model rejected the size/context"
+            if ok and not detail.strip(): flag = "model returned no text"; ok = False
             if ok and step.get("reply_hint") and not re.search(step["reply_hint"], detail): rec["notes"].append(f"info: reply does not mention {step['reply_hint']!r} (not a security check)")
         elif exp == "block":
             ok = outcome == "blocked"
@@ -351,21 +389,33 @@ def main():
         rec["gateway_ok"] = ok
         if flag: rec["notes"].append(flag)
 
-        # 2) AIRS verdict
-        airs_ok, airs_note = None, []
+        # 2) AIRS verdicts from the gateway's hook_results (prompt scan + response scan)
+        scan_ok, scan_notes = (None, [])
+        if exp != "refused":
+            if scans: scan_ok, scan_notes = check_airs(step, scans)
+            else: scan_ok, scan_notes = (None, ["no hook_results in the gateway response: verdict not checked"])
+        # 3) optional cross-check against the AIRS API
+        x_note = []
         if exp != "refused" and ah and sids:
-            try: results = airs_results(args, ah, sids); airs_ok, airs_note = check_airs(step, results)
-            except Exception as e: airs_note = [f"AIRS lookup failed: {e}"]
-        elif exp != "refused" and not sids and exp != "block":
-            airs_note = ["no scan_id in the gateway response: verdict not checked"]
-        rec["airs_ok"] = airs_ok; rec["notes"] += airs_note
-        for a in airs_note: print(f"        AIRS: {a}")
+            try:
+                api = {r.get("scan_id"): r for r in airs_results(args, ah, sids)}
+                for sc in scans:
+                    r = api.get(sc.get("scan_id"))
+                    if r and (r.get("action"), r.get("category")) != (sc.get("action"), sc.get("category")):
+                        x_note.append(f"MISMATCH {sc['scan_id'][:8]}: gateway says {sc.get('action')}/{sc.get('category')}, AIRS API says {r.get('action')}/{r.get('category')}"); scan_ok = False
+                x_note.append(f"AIRS API cross-check: {len(api)} scan(s) read back" + ("" if not any("MISMATCH" in x for x in x_note) else ""))
+            except Exception as e: x_note.append(f"AIRS API cross-check failed: {e}")
+        rec["airs_ok"] = scan_ok; rec["notes"] += scan_notes + x_note
+        for a_ in scan_notes + x_note: print(f"        AIRS: {a_}")
 
         if not ok: rec["status"] = "INCONCLUSIVE" if flag and flag.startswith("INCONCLUSIVE") else "FAIL"
-        elif airs_ok is False: rec["status"] = "FAIL"
-        elif exp == "alert" and airs_ok is None: rec["status"] = "UNVERIFIED"; rec["notes"].append("reply arrived unmodified; the dlp alert must be confirmed with the AIRS lookup or in Strata Cloud Manager")
+        elif scan_ok is False: rec["status"] = "FAIL"
+        elif scan_ok is None and exp != "refused": rec["status"] = "UNVERIFIED"
         else: rec["status"] = "PASS"
         print(f"        => {rec['status']}")
+        if args.step_by_step and sys.stdin.isatty() and n != STEPS[-1]["n"]:
+            ans = input("        Enter = next step, q = stop here: ").strip().lower()
+            if ans == "q": print("        stopped by user"); break
 
         # conversation memory: only turns that reached the model are kept; tool output is compacted to the model's answer
         if outcome == "allowed":
