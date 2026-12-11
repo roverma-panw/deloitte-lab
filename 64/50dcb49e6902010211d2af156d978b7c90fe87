@@ -1,0 +1,21 @@
+assets/uc07/run_uc7.py
+  s_0118b03151f9b4::t_70e468f7216330 86,88-90,101-105
+workspaces/uc07-ai-gateway/run_uc7.py
+  s_0118b03151f9b4::t_9203b4b7328064 86,88-90,101-105
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "6450dcb49e6902010211d2af156d978b7c90fe87",
+  "prompts": {},
+  "sessions": {
+    "s_0118b03151f9b4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ebfe9cf0-297a-42ff-9948-7866cdd0967a",
+        "model": "unknown"
+      },
+      "human_author": "Rohit Verma <roverma@paloaltonetworks.com>"
+    }
+  }
+}
