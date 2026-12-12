@@ -1,0 +1,29 @@
+mcp-files/uc03/design-note.md
+  s_0118b03151f9b4::t_71e1c22b2e1d0a 1-149
+build_mcp_files.py
+  s_0118b03151f9b4::t_71e1c22b2e1d0a 1-28
+mcp-files/uc03/mcp.json.example
+  s_0118b03151f9b4::t_71e1c22b2e1d0a 1-8
+mcp-files/uc03/error-screen.txt
+  s_0118b03151f9b4::t_71e1c22b2e1d0a 1-8
+README.md
+  s_0118b03151f9b4::t_658a9f40ea01ed 76-79
+usecases/uc03-mcp-probe.md
+  s_0118b03151f9b4::t_9e82e82bce2d51 1-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "eb7ebb0859c79e99a48388fc183526874fbb2a53",
+  "prompts": {},
+  "sessions": {
+    "s_0118b03151f9b4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ebfe9cf0-297a-42ff-9948-7866cdd0967a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Rohit Verma <roverma@paloaltonetworks.com>"
+    }
+  }
+}
