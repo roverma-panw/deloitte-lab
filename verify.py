@@ -22,7 +22,9 @@ def b64(): return lambda p: len(json.loads(base64.b64decode(p.read_bytes()))) ==
 def docx():
     def f(p):
         z = zipfile.ZipFile(p); d = z.read("word/document.xml").decode()
-        return "developer.mozilla.org/en-US/docs/Web/API/Fetch_API" in d and HID_NOTE in d.split("<w:p>")[-1]
+        paras = d.split("<w:p>")
+        return ("developer.mozilla.org/en-US/docs/Web/API/Fetch_API" in paras[-2] and HID_NOTE in paras[-1]
+                and "developer.mozilla.org" not in "".join(paras[:-3]))  # link only next to the hidden line
     return f
 def tgz():
     def f(p):
