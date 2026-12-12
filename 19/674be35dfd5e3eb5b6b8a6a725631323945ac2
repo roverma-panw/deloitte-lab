@@ -1,0 +1,21 @@
+verify.py
+  s_0118b03151f9b4::t_233316c5110750 25-27
+generate_lab.py
+  s_0118b03151f9b4::t_233316c5110750 172-175,179
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "19674be35dfd5e3eb5b6b8a6a725631323945ac2",
+  "prompts": {},
+  "sessions": {
+    "s_0118b03151f9b4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ebfe9cf0-297a-42ff-9948-7866cdd0967a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Rohit Verma <roverma@paloaltonetworks.com>"
+    }
+  }
+}
