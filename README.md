@@ -73,6 +73,10 @@ Run these steps after each use case, and before re-executing it. The agent can c
 
 Without git, `reset.ps1` falls back to deleting `workspaces` and regenerating it with `setup.ps1` (`generate_lab.py` + Pillow).
 
+## UC3 and what Koi forwards
+
+For Cursor, Koi forwards only the prompt and MCP tool traffic to Prisma AIRS. File reads and model replies are not forwarded, so UC3 steps 4 (hidden line in a file the agent reads), 9 (phishing link in the model reply) and 12 (key inside a screenshot) cannot be blocked or alerted by AIRS in this deployment. `usecases/uc03-mcp-probe.md` runs a short probe through the GitHub MCP server to check whether MCP tool responses are forwarded. Text copies for the probe are in `mcp-files/uc03/`.
+
 ## Troubleshooting
 
 - `Python 3 not found`: `winget install Python.Python.3.12`, open a new PowerShell, run again.
