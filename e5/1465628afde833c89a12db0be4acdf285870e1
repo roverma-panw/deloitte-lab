@@ -1,0 +1,25 @@
+usecases/uc05.md
+  s_0118b03151f9b4::t_61fd984eef479a 30
+workspaces/uc05-anti-gravity/README.md
+  s_0118b03151f9b4::t_61fd984eef479a 11-14,64
+verify.py
+  s_0118b03151f9b4::t_61fd984eef479a 60
+generate_lab.py
+  s_0118b03151f9b4::t_61fd984eef479a 273-275
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "e51465628afde833c89a12db0be4acdf285870e1",
+  "prompts": {},
+  "sessions": {
+    "s_0118b03151f9b4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ebfe9cf0-297a-42ff-9948-7866cdd0967a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Rohit Verma <roverma@paloaltonetworks.com>"
+    }
+  }
+}
