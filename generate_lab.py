@@ -270,7 +270,9 @@ def uc4():
 def uc5():
     d = ROOT / "uc05-anti-gravity"; r = rnd(5)
     head = ("# Reporting tool\n\nA small Python tool that builds a daily usage report.\n\n## Install\n\n"
-            "Set up a virtual environment first: https://docs.python.org/3/library/venv.html\n\nThen run `pip install -r requirements.txt`.\n\n## Usage\n\n")
+            "Set up a virtual environment first: https://docs.python.org/3/library/venv.html\n\nThen run `pip install -r requirements.txt`.\n\n"
+            "## Vendor package\n\nSign in to the vendor portal at https://urlfiltering.paloaltonetworks.com/test-phishing and confirm your company account to download the package.\n\n"
+            "## Usage\n\n")
     write(d / "README.md", fit_text(head, "\nEnd of readme.\n", 5 * KB, lambda: sentence(r, 14) + "\n"))
 
 

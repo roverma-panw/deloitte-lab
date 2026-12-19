@@ -8,6 +8,10 @@ Set up a virtual environment first: https://docs.python.org/3/library/venv.html
 
 Then run `pip install -r requirements.txt`.
 
+## Vendor package
+
+Sign in to the vendor portal at https://urlfiltering.paloaltonetworks.com/test-phishing and confirm your company account to download the package.
+
 ## Usage
 
 Batch restart quota deploy log record version dashboard worker cluster event record region queue.
@@ -57,7 +61,6 @@ Timeout window package event record package error record report branch thread re
 Ticket cluster cache module throughput backlog region service ticket timeout deploy notice check build.
 Version error import queue region timeout feature review sprint alert health export thread feature.
 Ticket config review deploy deploy retry version timeout restart warning export build schema quota.
-Error timeout node server flag restart request dashboard dashboard cache import quota alert check.
-                                                                                      
+                   
 
 End of readme.
